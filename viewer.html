@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Coordinates Monitor</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #121212;
+      color: #ffffff;
+      text-align: center;
+      padding: 40px 20px;
+      margin: 0;
+    }
+    .card {
+      background-color: #1e1e1e;
+      padding: 28px 24px;
+      border-radius: 10px;
+      max-width: 400px;
+      margin: auto;
+      border: 1px solid #333333;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 14px 0;
+      color: #f3f4f6;
+    }
+    p {
+      line-height: 1.65;
+      color: #d1d5db;
+      margin: 0;
+      font-size: 14.5px;
+    }
+    a.btn {
+      display: inline-block;
+      margin-top: 22px;
+      padding: 12px 24px;
+      background-color: #28a745;
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 14.5px;
+    }
+    a.btn:hover {
+      background-color: #218838;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Live Coordinates Monitor</h1>
+    <p id="info">Waiting for link to open...</p>
+    <div id="map-link"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBK0da_tkdVspE3LIncU9daL-5p-EaTmk8",
+      authDomain: "ls-share-bacbc.firebaseapp.com",
+      databaseURL: "https://ls-share-bacbc-default-rtdb.firebaseio.com",
+      projectId: "ls-share-bacbc",
+      storageBucket: "ls-share-bacbc.firebasestorage.app",
+      messagingSenderId: "826019739079",
+      appId: "1:826019739079:web:d93f00b57631a5d18a15e2",
+      measurementId: "G-EHJYC2V70X"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const locRef = ref(db, 'friend_location');
+    onValue(locRef, (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        document.getElementById("info").innerHTML = `
+          <b>Status:</b> Active update received<br>
+          <b>Latitude:</b> ${data.latitude}<br>
+          <b>Longitude:</b> ${data.longitude}<br>
+          <b>Updated at:</b> ${data.updated_at}
+        `;
+        const mapsUrl = `https://www.google.com/maps?q=${data.latitude},${data.longitude}`;
+        document.getElementById("map-link").innerHTML = `<a class="btn" href="${mapsUrl}" target="_blank">Open in Google Maps</a>`;
+      }
+    });
+  </script>
+</body>
+</html>
